@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 1. users collection: hanya pemilik akun yang dapat membaca/mengubah profilnya
+    match /users/{userId} {
+      allow read, create, update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    // Helper untuk koleksi yang terikat pada userId pemilik dokumen
+    function isResourceOwner() {
+      return isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    function isIncomingOwner() {
+      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // 2. campaigns
+    match /campaigns/{campaignId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isIncomingOwner();
+      allow update: if isResourceOwner() && isIncomingOwner();
+    }
+
+    // 3. audiences
+    match /audiences/{audienceId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isIncomingOwner();
+      allow update: if isResourceOwner() && isIncomingOwner();
+    }
+
+    // 4. audience_segments
+    match /audience_segments/{segmentId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isIncomingOwner();
+      allow update: if isResourceOwner() && isIncomingOwner();
+    }
+
+    // 5. audience_profiles
+    match /audience_profiles/{profileId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isIncomingOwner();
+      allow update: if isResourceOwner() && isIncomingOwner();
+    }
+
+    // 6. campaign_strategies
+    match /campaign_strategies/{strategyId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isIncomingOwner();
+      allow update: if isResourceOwner() && isIncomingOwner();
+    }
+
+    // 7. campaign_activities
+    match /campaign_activities/{activityId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isIncomingOwner();
+      allow update: if isResourceOwner() && isIncomingOwner();
+    }
+
+    // 8. campaign_metrics
+    match /campaign_metrics/{metricId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isIncomingOwner();
+      allow update: if isResourceOwner() && isIncomingOwner();
+    }
+
+    // 9. campaign_reports
+    match /campaign_reports/{reportId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isIncomingOwner();
+      allow update: if isResourceOwner() && isIncomingOwner();
+    }
+  }
+}

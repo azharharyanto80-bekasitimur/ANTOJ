@@ -1,0 +1,6 @@
+{
+  "name": "SegmaPlan",
+  "description": "Sistem Perencanaan dan Evaluasi Kampanye Digital Berbasis Segmentasi Audiens",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
